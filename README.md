@@ -122,10 +122,10 @@ ssh -o PreferredAuthentications=password,keyboard-interactive -o PubkeyAuthentic
 
 ### DSM admin without Tailscale
 
-DSM serves HTTPS on 443 (not 5001). Tunnel to it over SSH:
+DSM serves HTTPS on 5443 (not 5001; 443 is Web Station). Tunnel to it over SSH:
 
 ```bash
-ssh -L 8443:127.0.0.1:443 <user>@<nas-ip>
+ssh -L 8443:127.0.0.1:5443 <user>@<nas-ip>
 # then open https://localhost:8443
 ```
 
