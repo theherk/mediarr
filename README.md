@@ -52,6 +52,97 @@ We will use the hardlink pattern in our services to dimish some load on storage 
 
 The compose file is meant to be a simple as possible. We can assume that this user, `arr`, exists and has rights to the docker.sock.
 
+## Network Security
+
+The stack is hardened so that the web UIs are not exposed to the local network. They are reachable only over Tailscale, with real HTTPS. Only key-only SSH and Plex are reachable on the LAN.
+
+### Access model
+
+| What            | How it is reached                                                 | Exposed to LAN |
+| --------------- | ----------------------------------------------------------------- | -------------- |
+| mediarr web UIs | `https://<nas>.<tailnet>.ts.net:<port>` via `tailscale serve`     | No             |
+| DSM admin       | Over Tailscale, or an SSH tunnel if Tailscale is down             | No             |
+| SSH             | Key-only                                                          | Yes            |
+| Plex            | `https://app.plex.tv` (valid `*.plex.direct` cert), TCP 32400     | Yes            |
+
+All container ports are published on `127.0.0.1` only (see `docker-compose.yml`). `tailscale serve` terminates TLS on the tailnet and proxies to those local ports. Each service uses its own port as the HTTPS port, for example Sonarr is `https://<nas>.<tailnet>.ts.net:8989`.
+
+### Publishing services with `tailscale serve`
+
+`scripts/serve-setup.sh` maps every service. It is idempotent.
+
+```bash
+# once, as root, so your user can manage serve without sudo
+sudo /var/packages/Tailscale/target/bin/tailscale set --operator=<user>
+
+./scripts/serve-setup.sh
+```
+
+Tailscale on Synology runs in userspace mode (no `tailscale0` interface). Serve works in this mode, but the NAS cannot connect to its own `*.ts.net` name, so test from another tailnet device. Keep Funnel off. MagicDNS and HTTPS certificates must be enabled in the Tailscale admin console.
+
+### Docker and the Synology Firewall
+
+Docker publishes ports with NAT rules that bypass the Synology Firewall. Binding to `127.0.0.1` keeps ports off the LAN. As a second layer, drop anything forwarded in from the LAN interface:
+
+```bash
+iptables -I DOCKER-USER -i eth0 -j DROP
+```
+
+The `raw` iptables table does not exist in Synology's kernel, so `DOCKER-USER` is the place for this. The rule is lost on reboot, so create a root boot task that re-adds it after Docker starts:
+
+```bash
+sh -c '(sleep 120 && (iptables -C DOCKER-USER -i eth0 -j DROP 2>/dev/null || iptables -I DOCKER-USER -i eth0 -j DROP))&'
+```
+
+Check it after Docker or DSM updates with `sudo iptables -S DOCKER-USER`.
+
+In the Synology Firewall (Control Panel, Security, Firewall), allow only SSH and Plex (TCP 32400) from the LAN subnet, then deny everything else.
+
+### SSH
+
+Use key-only authentication. In `/etc/ssh/sshd_config`:
+
+```
+PasswordAuthentication no
+ChallengeResponseAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+MaxAuthTries 3
+
+Match User <user>
+	AllowTcpForwarding yes
+```
+
+On DSM's OpenSSH, `ChallengeResponseAuthentication no` is what actually turns off the keyboard-interactive (PAM) prompt; `KbdInteractiveAuthentication` alone does not. `AllowTcpForwarding` is `no` globally on DSM, so the `Match User` block is needed for tunnels. Validate with `sudo sshd -t` and restart with `sudo synosystemctl restart sshd`. DSM updates can reset this file, so re-check it after each one. Test with:
+
+```bash
+ssh -o PreferredAuthentications=publickey -o PasswordAuthentication=no <user>@<nas> true
+ssh -o PreferredAuthentications=password,keyboard-interactive -o PubkeyAuthentication=no <user>@<nas> true   # must be denied
+```
+
+### DSM admin without Tailscale
+
+DSM serves HTTPS on 443 (not 5001). Tunnel to it over SSH:
+
+```bash
+ssh -L 8443:127.0.0.1:443 <user>@<nas-ip>
+# then open https://localhost:8443
+```
+
+The same trick reaches any mediarr service from a machine without Tailscale, for example `ssh -L 8096:127.0.0.1:8096 <user>@<nas-ip>`, then `http://localhost:8096`. SSH encrypts the traffic.
+
+### Plex
+
+Plex is the native DSM package, not part of this compose file. Under Settings, Network, set Secure connections to Required, leave the allowed-without-auth list empty, and turn off Remote Access, UPnP and GDM. Use `https://app.plex.tv`, which connects to a valid `*.plex.direct` certificate. Do not browse to the raw IP on port 32400.
+
+### Application login
+
+With `tailscale serve`, apps see connections from the Docker gateway (`172.20.0.1`), which the *arr apps count as a local address, so "Disabled for Local Addresses" does not protect the UIs. Require login in each app if the tailnet has more than one user. qBittorrent must keep "Bypass authentication for clients on localhost" on, because `scripts/update-qbittorrent-port.sh` calls `127.0.0.1:8080` from inside the gluetun network. Do not whitelist `172.16.0.0/12` there.
+
+### Verifying
+
+From a LAN machine without Tailscale, scan the NAS (`nmap -p- <nas-ip>`); only SSH and Plex should answer. On the NAS, `netstat -ltn` must show every mediarr port on `127.0.0.1`, never `0.0.0.0` or `::`.
+
 ## Configuration Backup and Restore
 
 Two scripts are provided to backup and restore all service configurations:
@@ -137,7 +228,7 @@ For the `arr` user to have SSH access and services to start automatically on boo
 
 - **Task**: `start_mediarr_services`
 - **User**: `arr`
-- **Command**: `sh -c '(sleep 60 && cd /var/services/homes/arr/mediarr && docker compose up -d)&'`
+- **Command**: `sh -c '(sleep 60 && cd /var/services/homes/arr && docker compose up -d)&'`
 - **Schedule**: Run on boot
 
 The first task enables SSH access by changing the shell from `/sbin/nologin` to `/bin/sh` for the `arr` user. The second task starts all Docker services after a delay to ensure the system is fully initialized.
@@ -177,7 +268,7 @@ Chaptarr (a Readarr fork) automatically imports and organizes books and audioboo
 
 ### Setup
 
-After starting Chaptarr for the first time, configure it via the web UI at `http://your-nas:8789`:
+After starting Chaptarr for the first time, configure it via the web UI at `https://<nas>.<tailnet>.ts.net:8789`:
 
 1. **File Management Settings**:
    - Set to use **hardlinks** (not move/copy)
