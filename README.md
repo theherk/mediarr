@@ -65,7 +65,9 @@ The stack is hardened so that the web UIs are not exposed to the local network. 
 | SSH             | Key-only                                                          | Yes            |
 | Plex            | `https://app.plex.tv` (valid `*.plex.direct` cert), TCP 32400     | Yes            |
 
-All container ports are published on `127.0.0.1` only (see `docker-compose.yml`). `tailscale serve` terminates TLS on the tailnet and proxies to those local ports. Each service uses its own port as the HTTPS port, for example Sonarr is `https://<nas>.<tailnet>.ts.net:8989`.
+All container ports are published on `127.0.0.1` only (see `docker-compose.yml`). `tailscale serve` terminates TLS on the tailnet and forwards to a small nginx container (`proxy`, config in `nginx/servarr.conf`), which forwards to the app. Each service uses its own port as the HTTPS port, for example Sonarr is `https://<nas>.<tailnet>.ts.net:8989`.
+
+The proxy exists because the *arr apps build absolute redirects (such as the login redirect) with `http://` and ignore `X-Forwarded-Proto`. Nginx rewrites those `Location` headers to `https://`. Each app listens on the proxy at its public port plus 10000 (Sonarr is 18989), bound to `127.0.0.1`. Add a `server` block, a compose port and a line in `scripts/serve-setup.sh` for any new service.
 
 ### Publishing services with `tailscale serve`
 
@@ -134,6 +136,10 @@ The same trick reaches any mediarr service from a machine without Tailscale, for
 ### Plex
 
 Plex is the native DSM package, not part of this compose file. Under Settings, Network, set Secure connections to Required, leave the allowed-without-auth list empty, and turn off Remote Access, UPnP and GDM. Use `https://app.plex.tv`, which connects to a valid `*.plex.direct` certificate. Do not browse to the raw IP on port 32400.
+
+### Container-to-container traffic
+
+Prowlarr shares gluetun's network, so it reaches Sonarr, Radarr and Lidarr by the Docker gateway address (`172.20.0.1`), and they reach Prowlarr the same way. Those four ports are therefore also published on `172.20.0.1`, an address that exists only on the Docker bridge and is not reachable from the LAN. If you set "Allowed Hosts" in Sonarr, Radarr or Prowlarr (Settings, General, Host), include `172.20.0.1` and the container name, or the apps reject each other with HTTP 400.
 
 ### Application login
 
