@@ -28,16 +28,16 @@ services:
       - FIREWALL_OUTBOUND_SUBNETS=${FIREWALL_OUTBOUND_SUBNETS}
       - SERVER_COUNTRIES=Netherlands
     ports:
-      - 8080:8080 # qBittorrent Web UI
-      - 9696:9696 # Prowlarr Web UI
-      - 8191:8191 # FlareSolverr Web UI
-      - 8000:8000 # Gluetun control server
+      - 127.0.0.1:8080:8080 # qBittorrent Web UI
+      - 127.0.0.1:9696:9696 # Prowlarr Web UI
     volumes:
       - ${CONFIG_ROOT}/gluetun:/gluetun
       - ./scripts:/gluetun/scripts:ro
     sysctls:
       - net.ipv6.conf.all.disable_ipv6=1
       - net.ipv4.conf.all.src_valid_mark=1
+    mem_limit: 256m
+    memswap_limit: 256m
     restart: unless-stopped
 
   # Download Clients - Routes through VPN
@@ -54,6 +54,7 @@ services:
       - ${CONFIG_ROOT}/qbittorrent:/config
       - ${DATA_ROOT}:/downloads
     mem_limit: 1g
+    memswap_limit: 1g
     cpuset: "0,1"
     ulimits:
       nofile:
@@ -76,26 +77,32 @@ services:
       - ${CONFIG_ROOT}/prowlarr:/config
     depends_on:
       - gluetun
+    mem_limit: 512m
+    memswap_limit: 512m
     restart: unless-stopped
 
-  # Cloudflare Solver (ByParr)
-  flaresolverr:
-    image: ghcr.io/thephaseless/byparr:latest
-    container_name: flaresolverr
-    network_mode: "service:gluetun"
-    shm_size: "1gb"
-    environment:
-      - LOG_LEVEL=info
-      - TZ=${TZ}
-    healthcheck:
-      test: ["CMD", "curl", "-sS", "-m", "60", "http://127.0.0.1:8191/health"]
-      interval: 5m
-      timeout: 65s
-      retries: 3
-      start_period: 90s
-    depends_on:
-      - gluetun
-    restart: unless-stopped
+  # Disabled: no Prowlarr indexer uses it; it was a heavy memory hog (leaked Firefox processes)
+  # flaresolverr:
+  #   image: ghcr.io/thephaseless/byparr:latest
+  #   container_name: flaresolverr
+  #   network_mode: "service:gluetun"
+  #   shm_size: "512m"
+  #   labels:
+  #     - autoheal=true
+  #   environment:
+  #     - LOG_LEVEL=info
+  #     - TZ=${TZ}
+  #   healthcheck:
+  #     test: ["CMD", "curl", "-sS", "-m", "60", "http://127.0.0.1:8191/health"]
+  #     interval: 2m
+  #     timeout: 65s
+  #     retries: 3
+  #     start_period: 90s
+  #   depends_on:
+  #     - gluetun
+  #   mem_limit: 1g
+  #   memswap_limit: 1g
+  #   restart: unless-stopped
 
   # Media Management
   sonarr:
@@ -110,7 +117,9 @@ services:
       - ${MEDIA_ROOT}/tv:/tv
       - ${DATA_ROOT}:/downloads
     ports:
-      - 8989:8989
+      - 127.0.0.1:8989:8989
+    mem_limit: 768m
+    memswap_limit: 768m
     restart: unless-stopped
 
   radarr:
@@ -125,7 +134,9 @@ services:
       - ${MEDIA_ROOT}/movies:/movies
       - ${DATA_ROOT}:/downloads
     ports:
-      - 7878:7878
+      - 127.0.0.1:7878:7878
+    mem_limit: 768m
+    memswap_limit: 768m
     restart: unless-stopped
 
   lidarr:
@@ -140,7 +151,9 @@ services:
       - ${MEDIA_ROOT}/music:/music
       - ${DATA_ROOT}:/downloads
     ports:
-      - 8686:8686
+      - 127.0.0.1:8686:8686
+    mem_limit: 512m
+    memswap_limit: 512m
     restart: unless-stopped
 
   # Book & Audiobook Management
@@ -157,7 +170,9 @@ services:
       - ${MEDIA_ROOT}/audiobooks:/audiobooks
       - ${DATA_ROOT}:/downloads
     ports:
-      - 8789:8789
+      - 127.0.0.1:8789:8789
+    mem_limit: 512m
+    memswap_limit: 512m
     restart: unless-stopped
 
   # Subtitle Management
@@ -173,7 +188,9 @@ services:
       - ${MEDIA_ROOT}/movies:/movies
       - ${MEDIA_ROOT}/tv:/tv
     ports:
-      - 6767:6767
+      - 127.0.0.1:6767:6767
+    mem_limit: 512m
+    memswap_limit: 512m
     restart: unless-stopped
 
   # Media Servers
@@ -190,7 +207,9 @@ services:
       - ${MEDIA_ROOT}/movies:/data/movies
       - ${MEDIA_ROOT}/music:/data/music
     ports:
-      - 8096:8096
+      - 127.0.0.1:8096:8096
+    mem_limit: 1g
+    memswap_limit: 1g
     restart: unless-stopped
 
   audiobookshelf:
@@ -205,7 +224,9 @@ services:
       - ${MEDIA_ROOT}/audiobooks:/audiobooks
       - ${CONFIG_ROOT}/audiobookshelf/metadata:/metadata
     ports:
-      - 13378:80
+      - 127.0.0.1:13378:80
+    mem_limit: 384m
+    memswap_limit: 384m
     restart: unless-stopped
 
   # Request Management
@@ -218,13 +239,15 @@ services:
     volumes:
       - ${CONFIG_ROOT}/seerr:/app/config
     ports:
-      - 5055:5055
+      - 127.0.0.1:5055:5055
     healthcheck:
       test: wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/settings/public || exit 1
       start_period: 20s
       timeout: 3s
       interval: 15s
       retries: 3
+    mem_limit: 512m
+    memswap_limit: 512m
     restart: unless-stopped
 
   # Dashboard
@@ -238,19 +261,38 @@ services:
       - ${CONFIG_ROOT}/homarr/appdata:/appdata
       - /var/run/docker.sock:/var/run/docker.sock
     ports:
-      - 7575:7575
+      - 127.0.0.1:7575:7575
+    mem_limit: 512m
+    memswap_limit: 512m
     restart: unless-stopped
 
   # Quality Profile Management
   recyclarr:
-    image: ghcr.io/recyclarr/recyclarr:latest
+    image: ghcr.io/recyclarr/recyclarr:8
     container_name: recyclarr
     environment:
       - TZ=${TZ}
     user: ${PUID}:${PGID}
     volumes:
       - ${CONFIG_ROOT}/recyclarr:/config
+    mem_limit: 256m
+    memswap_limit: 256m
     restart: "no"
+
+  # Restarts containers labelled autoheal=true when their healthcheck goes unhealthy
+  autoheal:
+    image: willfarrell/autoheal:latest
+    container_name: autoheal
+    environment:
+      - AUTOHEAL_CONTAINER_LABEL=autoheal
+      - AUTOHEAL_INTERVAL=60
+      - AUTOHEAL_START_PERIOD=120
+      - TZ=${TZ}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    mem_limit: 64m
+    memswap_limit: 64m
+    restart: unless-stopped
 
   # Queue Cleanup Automation
   cleanuparr:
@@ -263,7 +305,9 @@ services:
     volumes:
       - ${CONFIG_ROOT}/cleanuparr:/config
     ports:
-      - 11011:11011
+      - 127.0.0.1:11011:11011
+    mem_limit: 384m
+    memswap_limit: 384m
     restart: unless-stopped
 
 networks:
