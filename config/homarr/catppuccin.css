@@ -1,0 +1,335 @@
+/*
+ * Catppuccin for Homarr 1.x
+ *   Dark  -> Frappé
+ *   Light -> Latte
+ *
+ * Paste into: Board -> Settings -> Custom CSS
+ * Follows Homarr's own light/dark toggle (Mantine color scheme).
+ *
+ * To change the accent, swap the --ctp-accent / --ctp-accent-hover values
+ * (e.g. mauve, blue, lavender, teal, peach) in the two blocks below.
+ */
+
+/* ---------- Frappé (dark) ---------- */
+:root:root[data-mantine-color-scheme="dark"] {
+  --ctp-rosewater: #f2d5cf;
+  --ctp-flamingo: #eebebe;
+  --ctp-pink: #f4b8e4;
+  --ctp-mauve: #ca9ee6;
+  --ctp-red: #e78284;
+  --ctp-maroon: #ea999c;
+  --ctp-peach: #ef9f76;
+  --ctp-yellow: #e5c890;
+  --ctp-green: #a6d189;
+  --ctp-teal: #81c8be;
+  --ctp-sky: #99d1db;
+  --ctp-sapphire: #85c1dc;
+  --ctp-blue: #8caaee;
+  --ctp-lavender: #babbf1;
+  --ctp-text: #c6d0f5;
+  --ctp-subtext1: #b5bfe2;
+  --ctp-subtext0: #a5adce;
+  --ctp-overlay2: #949cbb;
+  --ctp-overlay1: #838ba7;
+  --ctp-overlay0: #737994;
+  --ctp-surface2: #626880;
+  --ctp-surface1: #51576d;
+  --ctp-surface0: #414559;
+  --ctp-base: #303446;
+  --ctp-mantle: #292c3c;
+  --ctp-crust: #232634;
+
+  --ctp-accent: var(--ctp-sapphire);
+  --ctp-accent-hover: var(--ctp-sky);
+  --ctp-on-accent: var(--ctp-crust);
+
+  /* Mantine dark palette: 0 = lightest, 9 = darkest */
+  --mantine-color-dark-0: var(--ctp-text);
+  --mantine-color-dark-1: var(--ctp-subtext1);
+  --mantine-color-dark-2: var(--ctp-subtext0);
+  --mantine-color-dark-3: var(--ctp-overlay1);
+  --mantine-color-dark-4: var(--ctp-surface2);
+  --mantine-color-dark-5: var(--ctp-surface1);
+  --mantine-color-dark-6: var(--ctp-surface0);
+  --mantine-color-dark-7: var(--ctp-base);
+  --mantine-color-dark-8: var(--ctp-mantle);
+  --mantine-color-dark-9: var(--ctp-crust);
+
+  --ctp-card-bg: var(--ctp-mantle);
+  --ctp-card-border: var(--ctp-surface0);
+  --ctp-header-bg: var(--ctp-mantle);
+  --ctp-selection: color-mix(in srgb, var(--ctp-overlay2) 30%, transparent);
+}
+
+/* ---------- Latte (light) ---------- */
+:root:root[data-mantine-color-scheme="light"] {
+  --ctp-rosewater: #dc8a78;
+  --ctp-flamingo: #dd7878;
+  --ctp-pink: #ea76cb;
+  --ctp-mauve: #8839ef;
+  --ctp-red: #d20f39;
+  --ctp-maroon: #e64553;
+  --ctp-peach: #fe640b;
+  --ctp-yellow: #df8e1d;
+  --ctp-green: #40a02b;
+  --ctp-teal: #179299;
+  --ctp-sky: #04a5e5;
+  --ctp-sapphire: #209fb5;
+  --ctp-blue: #1e66f5;
+  --ctp-lavender: #7287fd;
+  --ctp-text: #4c4f69;
+  --ctp-subtext1: #5c5f77;
+  --ctp-subtext0: #6c6f85;
+  --ctp-overlay2: #7c7f93;
+  --ctp-overlay1: #8c8fa1;
+  --ctp-overlay0: #9ca0b0;
+  --ctp-surface2: #acb0be;
+  --ctp-surface1: #bcc0cc;
+  --ctp-surface0: #ccd0da;
+  --ctp-base: #eff1f5;
+  --ctp-mantle: #e6e9ef;
+  --ctp-crust: #dce0e8;
+
+  --ctp-accent: var(--ctp-sapphire);
+  --ctp-accent-hover: var(--ctp-sky);
+  --ctp-on-accent: var(--ctp-base);
+
+  /* Mantine gray palette: 0 = lightest, 9 = darkest */
+  --mantine-color-gray-0: var(--ctp-mantle);
+  --mantine-color-gray-1: var(--ctp-surface0);
+  --mantine-color-gray-2: var(--ctp-surface1);
+  --mantine-color-gray-3: var(--ctp-surface2);
+  --mantine-color-gray-4: var(--ctp-overlay0);
+  --mantine-color-gray-5: var(--ctp-overlay1);
+  --mantine-color-gray-6: var(--ctp-overlay2);
+  --mantine-color-gray-7: var(--ctp-subtext0);
+  --mantine-color-gray-8: var(--ctp-subtext1);
+  --mantine-color-gray-9: var(--ctp-text);
+
+  --ctp-card-bg: var(--ctp-mantle);
+  --ctp-card-border: var(--ctp-surface0);
+  --ctp-header-bg: var(--ctp-mantle);
+  --ctp-selection: color-mix(in srgb, var(--ctp-overlay2) 25%, transparent);
+}
+
+/* ---------- Shared: wire Mantine semantic variables to the palette ---------- */
+:root:root[data-mantine-color-scheme] {
+  --mantine-color-body: var(--ctp-base);
+  --mantine-color-text: var(--ctp-text);
+  --mantine-color-dimmed: var(--ctp-subtext0);
+  --mantine-color-bright: var(--ctp-text);
+  --mantine-color-placeholder: var(--ctp-overlay1);
+  --mantine-color-anchor: var(--ctp-blue);
+  --mantine-color-error: var(--ctp-red);
+
+  --mantine-color-default: var(--ctp-surface0);
+  --mantine-color-default-hover: var(--ctp-surface1);
+  --mantine-color-default-color: var(--ctp-text);
+  --mantine-color-default-border: var(--ctp-surface1);
+
+  --mantine-color-disabled: var(--ctp-surface0);
+  --mantine-color-disabled-color: var(--ctp-overlay0);
+  --mantine-color-disabled-border: var(--ctp-surface1);
+
+  --mantine-primary-color-filled: var(--ctp-accent);
+  --mantine-primary-color-filled-hover: var(--ctp-accent-hover);
+  --mantine-primary-color-light: color-mix(in srgb, var(--ctp-accent) 15%, transparent);
+  --mantine-primary-color-light-hover: color-mix(in srgb, var(--ctp-accent) 25%, transparent);
+  --mantine-primary-color-light-color: var(--ctp-accent);
+  --mantine-primary-color-contrast: var(--ctp-on-accent);
+
+  /* Accent shades, so components using var(--mantine-primary-color-N) match */
+  --mantine-primary-color-0: color-mix(in srgb, var(--ctp-accent) 10%, var(--ctp-base));
+  --mantine-primary-color-1: color-mix(in srgb, var(--ctp-accent) 20%, var(--ctp-base));
+  --mantine-primary-color-2: color-mix(in srgb, var(--ctp-accent) 35%, var(--ctp-base));
+  --mantine-primary-color-3: color-mix(in srgb, var(--ctp-accent) 50%, var(--ctp-base));
+  --mantine-primary-color-4: color-mix(in srgb, var(--ctp-accent) 70%, var(--ctp-base));
+  --mantine-primary-color-5: var(--ctp-accent);
+  --mantine-primary-color-6: var(--ctp-accent);
+  --mantine-primary-color-7: var(--ctp-accent-hover);
+  --mantine-primary-color-8: var(--ctp-accent-hover);
+  --mantine-primary-color-9: var(--ctp-accent-hover);
+}
+
+/* ---------- Base ---------- */
+html,
+body {
+  background-color: var(--ctp-base) !important;
+  color: var(--ctp-text);
+}
+
+::selection {
+  background: var(--ctp-selection);
+}
+
+/* ---------- Surfaces ---------- */
+.mantine-Paper-root,
+.mantine-Card-root,
+.mantine-Modal-content,
+.mantine-Drawer-content,
+.mantine-Popover-dropdown,
+.mantine-Menu-dropdown,
+.mantine-Select-dropdown,
+.mantine-MultiSelect-dropdown,
+.mantine-Combobox-dropdown,
+.mantine-Spotlight-content,
+.mantine-HoverCard-dropdown {
+  background-color: var(--ctp-card-bg);
+  border-color: var(--ctp-card-border);
+  color: var(--ctp-text);
+}
+
+.mantine-Modal-header,
+.mantine-Drawer-header {
+  background-color: var(--ctp-card-bg);
+}
+
+.mantine-AppShell-header,
+.mantine-AppShell-navbar,
+.mantine-AppShell-aside,
+.mantine-AppShell-footer {
+  background-color: var(--ctp-header-bg);
+  border-color: var(--ctp-card-border);
+}
+
+.mantine-Modal-overlay,
+.mantine-Drawer-overlay {
+  background-color: color-mix(in srgb, var(--ctp-crust) 70%, transparent);
+}
+
+.mantine-Divider-root {
+  border-color: var(--ctp-surface0);
+}
+
+/* ---------- Inputs ---------- */
+.mantine-Input-input,
+.mantine-TextInput-input,
+.mantine-PasswordInput-input,
+.mantine-NumberInput-input,
+.mantine-Textarea-input,
+.mantine-Select-input,
+.mantine-MultiSelect-input,
+.mantine-PillsInput-input,
+.mantine-JsonInput-input {
+  background-color: var(--ctp-mantle);
+  border-color: var(--ctp-surface1);
+  color: var(--ctp-text);
+}
+
+.mantine-Input-input:focus,
+.mantine-Input-input:focus-within,
+.mantine-PillsInput-input:focus-within {
+  border-color: var(--ctp-accent);
+}
+
+.mantine-Input-input::placeholder {
+  color: var(--ctp-overlay1);
+}
+
+.mantine-Checkbox-input:checked,
+.mantine-Radio-radio:checked,
+.mantine-Switch-input:checked + .mantine-Switch-track {
+  background-color: var(--ctp-accent);
+  border-color: var(--ctp-accent);
+}
+
+/* ---------- Dropdown / menu items ---------- */
+.mantine-Menu-item:hover,
+.mantine-Menu-item[data-hovered],
+.mantine-Combobox-option:hover,
+.mantine-Combobox-option[data-combobox-selected],
+.mantine-Select-option:hover,
+.mantine-NavLink-root:hover {
+  background-color: var(--ctp-surface0);
+}
+
+.mantine-NavLink-root[data-active] {
+  background-color: color-mix(in srgb, var(--ctp-accent) 15%, transparent);
+  color: var(--ctp-accent);
+}
+
+/* ---------- Tabs / segmented ---------- */
+.mantine-Tabs-tab[data-active] {
+  border-color: var(--ctp-accent);
+  color: var(--ctp-accent);
+}
+
+.mantine-SegmentedControl-root {
+  background-color: var(--ctp-mantle);
+}
+
+.mantine-SegmentedControl-indicator {
+  background-color: var(--ctp-surface0);
+}
+
+/* ---------- Tables ---------- */
+.mantine-Table-table {
+  --table-border-color: var(--ctp-surface0);
+  --table-striped-color: color-mix(in srgb, var(--ctp-surface0) 40%, transparent);
+  --table-hover-color: color-mix(in srgb, var(--ctp-surface0) 70%, transparent);
+}
+
+/* ---------- Tooltips / progress / loaders ---------- */
+.mantine-Tooltip-tooltip {
+  background-color: var(--ctp-surface1);
+  color: var(--ctp-text);
+}
+
+.mantine-Progress-root {
+  background-color: var(--ctp-surface0);
+}
+
+.mantine-Loader-root {
+  --loader-color: var(--ctp-accent);
+}
+
+/* ---------- Semantic colors (status, badges, notifications) ---------- */
+.mantine-Notification-root {
+  background-color: var(--ctp-mantle);
+  border: 1px solid var(--ctp-surface1);
+}
+
+.mantine-Notification-title {
+  color: var(--ctp-text);
+}
+
+.mantine-Notification-description {
+  color: var(--ctp-subtext0);
+}
+
+[data-mantine-color-scheme] .mantine-Badge-root[data-variant="light"] {
+  background-color: color-mix(in srgb, var(--ctp-accent) 15%, transparent);
+  color: var(--ctp-accent);
+}
+
+/* ---------- Links ---------- */
+a {
+  color: var(--ctp-blue);
+}
+
+a:hover {
+  color: var(--ctp-sapphire);
+}
+
+/* ---------- Scrollbars ---------- */
+* {
+  scrollbar-color: var(--ctp-surface2) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--ctp-surface2);
+  border-radius: 6px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--ctp-overlay0);
+}
