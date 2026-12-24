@@ -135,7 +135,23 @@ The same trick reaches any mediarr service from a machine without Tailscale, for
 
 ### Plex
 
-Plex is the native DSM package, not part of this compose file. Under Settings, Network, set Secure connections to Required, leave the allowed-without-auth list empty, and turn off Remote Access, UPnP and GDM. Use `https://app.plex.tv`, which connects to a valid `*.plex.direct` certificate. Do not browse to the raw IP on port 32400.
+Plex is the native DSM package, not part of this compose file. It is reachable two ways: on the LAN (TCP 32400 is allowed by the firewall) and over the tailnet through a serve mapping:
+
+```bash
+tailscale serve --bg --https=32400 https+insecure://127.0.0.1:32400
+```
+
+`https+insecure` skips certificate checking on the local hop only, because Plex's own certificate matches `*.plex.direct`, not `localhost`. Clients see the valid `ts.net` certificate. Plex still requires a signed-in account and token on every API call.
+
+Settings, Network:
+
+- Secure connections: Required (`secureConnections="0"` in `Preferences.xml` means Required; 1 is Preferred and 2 is Disabled).
+- Leave the allowed-without-auth list empty and turn off GDM.
+- Remote Access: on, with "Manually specify public port" set to 32400. This makes Plex publish its connection list to plex.tv, which the mobile and TV apps need. Manual mode stops Plex asking the router to forward a port; the "not reachable from outside" warning is expected and harmless.
+- Custom server access URLs: `https://<nas>.<tailnet>.ts.net:32400`.
+- LAN Networks: add `100.64.0.0/10` so tailnet clients are not treated as remote. Never put this range in the allowed-without-auth list.
+
+On the LAN use `https://app.plex.tv`, which connects to a valid `*.plex.direct` certificate. Do not browse to the raw IP on port 32400. Devices off the LAN need the Tailscale app running.
 
 ### Container-to-container traffic
 

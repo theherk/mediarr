@@ -212,6 +212,9 @@ services:
       - ${MEDIA_ROOT}/music:/data/music
     ports:
       - 127.0.0.1:8096:8096
+    tmpfs:
+      - /config/cache/transcodes:size=512m,uid=${PUID},gid=${PGID},mode=0755
+    cpuset: "0,1"
     mem_limit: 1g
     memswap_limit: 1g
     restart: unless-stopped
