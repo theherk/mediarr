@@ -50,7 +50,7 @@ if [ -f ".env" ]; then
 fi
 
 # Add service configs that exist
-SERVICES=(sonarr radarr bazarr lidarr audiobookshelf homarr prowlarr qbittorrent jellyfin jellyseerr seerr chaptarr cleanuparr)
+SERVICES=(sonarr radarr bazarr lidarr homarr prowlarr qbittorrent jellyfin jellyseerr seerr chaptarr cleanuparr)
 
 for service in "${SERVICES[@]}"; do
 	CONFIG_PATH=".config/${service}"

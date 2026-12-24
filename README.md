@@ -7,7 +7,6 @@ Setup a tailored set of services including the following on a Synology NAS.
 - [Bazarr](https://www.bazarr.media/)
 - [Lidarr](https://lidarr.audio/)
 - [Chaptarr](https://github.com/robertlordhood/chaptarr)
-- [Audiobookshelf](https://www.audiobookshelf.org/)
 - [Homarr](https://homarr.dev/)
 - [Prowlarr](https://wiki.servarr.com/prowlarr)
 - [qBittorrent](https://www.qbittorrent.org/)
