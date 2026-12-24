@@ -219,6 +219,23 @@ services:
     memswap_limit: 1g
     restart: unless-stopped
 
+  audiobookshelf:
+    image: ghcr.io/advplyr/audiobookshelf:latest
+    container_name: audiobookshelf
+    environment:
+      - AUDIOBOOKSHELF_UID=${PUID}
+      - AUDIOBOOKSHELF_GID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - ${CONFIG_ROOT}/audiobookshelf:/config
+      - ${MEDIA_ROOT}/audiobooks:/audiobooks
+      - ${CONFIG_ROOT}/audiobookshelf/metadata:/metadata
+    ports:
+      - 127.0.0.1:13378:80
+    mem_limit: 384m
+    memswap_limit: 384m
+    restart: unless-stopped
+
   # Request Management
   seerr:
     image: ghcr.io/seerr-team/seerr:latest
@@ -299,6 +316,7 @@ services:
       - 127.0.0.1:18789:18789
       - 127.0.0.1:16767:16767
       - 127.0.0.1:18096:18096
+      - 127.0.0.1:23378:23378
       - 127.0.0.1:15055:15055
       - 127.0.0.1:17575:17575
       - 127.0.0.1:21011:21011
