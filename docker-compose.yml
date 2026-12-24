@@ -229,6 +229,7 @@ services:
     volumes:
       - ${CONFIG_ROOT}/audiobookshelf:/config
       - ${MEDIA_ROOT}/audiobooks:/audiobooks
+      - ${MEDIA_ROOT}/books:/books
       - ${CONFIG_ROOT}/audiobookshelf/metadata:/metadata
     ports:
       - 127.0.0.1:13378:80
