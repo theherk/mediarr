@@ -255,6 +255,9 @@ For the `arr` user to have SSH access and services to start automatically on boo
 
 The first task enables SSH access by changing the shell from `/sbin/nologin` to `/bin/sh` for the `arr` user. The second task starts all Docker services after a delay to ensure the system is fully initialized.
 
+> [!warning] Keep `CONFIG_ROOT` an absolute path
+> DSM runs boot tasks without a usable `HOME`, so `CONFIG_ROOT=~/.config` expands to `/.config` there. After a reboot, `docker compose up -d` then recreates every container with `/.config/<app>` mounts and none of them can start (`Bind mount failed: '/.config/sonarr' does not exist`). Use `CONFIG_ROOT=/var/services/homes/arr/.config` in `.env`. If it ever happens, fix the line and run `docker compose up -d` again. The data in `~arr/.config` is never touched.
+
 ## Quality Profile Management with Recyclarr
 
 Recyclarr automatically syncs TRaSH Guide quality profiles and custom formats to Sonarr and Radarr:
