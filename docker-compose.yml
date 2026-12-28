@@ -175,8 +175,10 @@ services:
       - ${DATA_ROOT}:/downloads
     ports:
       - 127.0.0.1:8789:8789
-    mem_limit: 512m
-    memswap_limit: 512m
+    # Idles around 750 MB once the library has ~80 authors, and spikes higher while adding an author.
+    # 512m put it in an OOM-kill loop.
+    mem_limit: 1280m
+    memswap_limit: 1280m
     restart: unless-stopped
 
   # Subtitle Management

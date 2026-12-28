@@ -300,20 +300,32 @@ After starting Chaptarr for the first time, configure it via the web UI at `http
    - This preserves files in qBittorrent for seeding
 
 2. **Add Libraries**:
-   - **Books root path**: `/data/books`
-   - **Audiobooks root path**: `/data/audiobooks`
+   - **Books root path**: `/downloads/media/books`
+   - **Audiobooks root path**: `/downloads/media/audiobooks`
+   - These must be inside the `/downloads` mount, like Radarr and Sonarr's `/downloads/media/...`. The compose file also mounts `/books` and `/audiobooks` (for Audiobookshelf's benefit), but a root folder there cannot hardlink: a link between two bind mounts fails with `Invalid cross-device link` and Chaptarr silently falls back to a copy.
+   - Never add a second root folder that points at a directory an existing root already covers. Chaptarr scans it and registers every existing file a second time.
 
 3. **Download Clients**:
    - Configure qBittorrent integration (optional, for direct interaction)
 
 4. **Import Settings**:
-   - Monitor `/data/downloads/torrents/books` for ebook imports
-   - Monitor `/data/downloads/torrents/audiobooks` for audiobook imports
+   - Torrents land in `/downloads/torrents/books` and `/downloads/torrents/audiobooks`
 
 ### File Retention
 
-- Files are hardlinked from `/data/downloads/torrents/{books,audiobooks}` to `/data/{books,audiobooks}`
+- Files are hardlinked from `/downloads/torrents/{books,audiobooks}` to `/downloads/media/{books,audiobooks}`
 - **Files remain in qBittorrent** after import and are not removed by Chaptarr
+- Chaptarr leaves a hardlinked file alone when it would rewrite it (it copies to a new inode first), and tag writing is off, so seeds are not modified
+- Check that an import really linked: the library file and the torrent file must show the same inode and a link count of 2 (`stat -c '%i %h' <file>`). `copyUsingHardlinks` only means "hardlink, or copy if that fails"
+
+### Importing an existing pile of books
+
+If you ever have to bulk-import with the API instead of letting downloads flow in, know these traps (learned the hard way, see `AGENTS.md`):
+
+- Pointing a manual import at a collection folder also imports every nested folder as the same book. Import each book's own folder.
+- Multi-disc audiobooks whose discs all use the same file names (`Track01.mp3` in every disc folder) collide when Chaptarr flattens them into one folder, and most files are silently dropped while the import still reports success.
+- A completed import command does not mean files landed. Compare the book's files in the library with what you sent.
+- Chaptarr can only import a book it has a matching edition for. An audiobook for a catalogue entry with no audiobook edition does nothing.
 - qBittorrent manages file deletion based on configured torrent limits and ratios
 
 ## WireGuard Kernel Module Installation (Synology Required)
