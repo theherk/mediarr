@@ -175,6 +175,7 @@ services:
       - ${DATA_ROOT}:/downloads
     ports:
       - 127.0.0.1:8789:8789
+      - 172.20.0.1:8789:8789 # for Prowlarr, via the Docker gateway
     # Idles around 750 MB once the library has ~80 authors, and spikes higher while adding an author.
     # 512m put it in an OOM-kill loop.
     mem_limit: 1280m
@@ -227,6 +228,7 @@ services:
     environment:
       - AUDIOBOOKSHELF_UID=${PUID}
       - AUDIOBOOKSHELF_GID=${PGID}
+      - PORT=13378
       - TZ=${TZ}
     volumes:
       - ${CONFIG_ROOT}/audiobookshelf:/config
@@ -234,7 +236,7 @@ services:
       - ${MEDIA_ROOT}/books:/books
       - ${CONFIG_ROOT}/audiobookshelf/metadata:/metadata
     ports:
-      - 127.0.0.1:13378:80
+      - 127.0.0.1:13378:13378
     mem_limit: 384m
     memswap_limit: 384m
     restart: unless-stopped
